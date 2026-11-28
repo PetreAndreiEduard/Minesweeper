@@ -8,15 +8,15 @@ MinesweeperCore::MinesweeperCore(unsigned int seed) : m_rng(seed) {}
 
 void MinesweeperCore::startNewGame(Difficulty difficulty) {
     switch (difficulty) {
-    case Difficulty::Beginner:     startCustomGame(9, 9, 10);    break;
-    case Difficulty::Intermediate: startCustomGame(16, 16, 40);  break;
-    case Difficulty::Expert:       startCustomGame(16, 30, 99);  break;
+    case Difficulty::Beginner:     startCustomGame(9, 9, 10);   break;
+    case Difficulty::Intermediate: startCustomGame(16, 16, 40); break;
+    case Difficulty::Expert:       startCustomGame(16, 30, 99); break;
     }
 }
 
 void MinesweeperCore::startCustomGame(int rows, int cols, int mineCount) {
     if (rows <= 0 || cols <= 0 || mineCount < 0 || mineCount >= rows * cols) {
-        throw std::invalid_argument("Parametri invalizi pentru tabla de joc");
+        throw std::invalid_argument("Invalid board parameters");
     }
 
     m_rows = rows;
@@ -26,12 +26,11 @@ void MinesweeperCore::startCustomGame(int rows, int cols, int mineCount) {
     m_flagCount = 0;
     m_revealedCount = 0;
     m_minesPlaced = false;
-    m_state = GameState::Ongoing;
 
-    notifyGameState(m_state);
+    changeGameState(GameState::Ongoing);
 }
 
-void MinesweeperCore::setMines(const std::vector<std::pair<int, int>>& mines) {
+void MinesweeperCore::setMines(const std::vector<Position>& mines) {
     for (auto& row : m_board)
         for (auto& cell : row)
             cell.isMine = false;
@@ -49,7 +48,7 @@ void MinesweeperCore::setMines(const std::vector<std::pair<int, int>>& mines) {
 }
 
 void MinesweeperCore::revealCell(int row, int col) {
-    if (m_state != GameState::Ongoing || !inBounds(row, col)) return;
+    if (!canPlayCell(row, col)) return;
 
     Cell& cell = m_board[row][col];
     if (cell.state != CellState::Hidden) return;
@@ -59,41 +58,35 @@ void MinesweeperCore::revealCell(int row, int col) {
     }
 
     if (cell.isMine) {
-        m_state = GameState::Lost;
-        notifyGameState(m_state);
+        changeGameState(GameState::Lost);
         return;
     }
 
     floodReveal(row, col);
 
     if (m_revealedCount == m_rows * m_cols - m_mineCount) {
-        m_state = GameState::Won;
-        notifyGameState(m_state);
+        changeGameState(GameState::Won);
     }
 }
 
 void MinesweeperCore::toggleFlag(int row, int col) {
-    if (m_state != GameState::Ongoing || !inBounds(row, col)) return;
+    if (!canPlayCell(row, col)) return;
 
     Cell& cell = m_board[row][col];
     if (cell.state == CellState::Revealed) return;
 
-    if (cell.state == CellState::Hidden) {
-        cell.state = CellState::Flagged;
-        ++m_flagCount;
-        notifyFlagChanged(row, col, true);
-    }
-    else {
-        cell.state = CellState::Hidden;
-        --m_flagCount;
-        notifyFlagChanged(row, col, false);
-    }
+    const bool shouldBeFlagged = cell.state == CellState::Hidden;
+    cell.state = shouldBeFlagged ? CellState::Flagged : CellState::Hidden;
+    m_flagCount += shouldBeFlagged ? 1 : -1;
+    notifyFlagChanged(row, col, shouldBeFlagged);
 }
 
 void MinesweeperCore::addObserver(std::shared_ptr<IMinesweeperObserver> observer) {
-    if (!observer) return;
-    if (std::find(m_observers.begin(), m_observers.end(), observer) != m_observers.end()) return;
-    m_observers.push_back(std::move(observer));
+    attach(observer);
+}
+
+void MinesweeperCore::removeObserver(std::shared_ptr<IMinesweeperObserver> observer) {
+    detach(observer);
 }
 
 CellState MinesweeperCore::getCellState(int row, int col) const {
@@ -112,6 +105,27 @@ bool MinesweeperCore::inBounds(int row, int col) const {
     return row >= 0 && row < m_rows && col >= 0 && col < m_cols;
 }
 
+bool MinesweeperCore::canPlayCell(int row, int col) const {
+    return m_state == GameState::Ongoing && inBounds(row, col);
+}
+
+std::vector<MinesweeperCore::Position> MinesweeperCore::neighborsOf(int row, int col) const {
+    std::vector<Position> neighbors;
+    neighbors.reserve(8);
+    for (int dr = -1; dr <= 1; ++dr) {
+        for (int dc = -1; dc <= 1; ++dc) {
+            if (dr == 0 && dc == 0) continue;
+            if (inBounds(row + dr, col + dc)) neighbors.emplace_back(row + dr, col + dc);
+        }
+    }
+    return neighbors;
+}
+
+void MinesweeperCore::changeGameState(GameState newState) {
+    m_state = newState;
+    notifyGameState(newState);
+}
+
 void MinesweeperCore::placeMines(int safeRow, int safeCol) {
     std::vector<int> candidates;
 
@@ -119,10 +133,10 @@ void MinesweeperCore::placeMines(int safeRow, int safeCol) {
         candidates.clear();
         for (int r = 0; r < m_rows; ++r) {
             for (int c = 0; c < m_cols; ++c) {
-                int dr = std::abs(r - safeRow);
-                int dc = std::abs(c - safeCol);
-                bool inSafeZone = excludeNeighbors ? (dr <= 1 && dc <= 1)
-                    : (dr == 0 && dc == 0);
+                const int rowDistance = std::abs(r - safeRow);
+                const int colDistance = std::abs(c - safeCol);
+                const int safeRadius = excludeNeighbors ? 1 : 0;
+                const bool inSafeZone = rowDistance <= safeRadius && colDistance <= safeRadius;
                 if (!inSafeZone) candidates.push_back(r * m_cols + c);
             }
         }
@@ -135,8 +149,8 @@ void MinesweeperCore::placeMines(int safeRow, int safeCol) {
 
     std::shuffle(candidates.begin(), candidates.end(), m_rng);
     for (int i = 0; i < m_mineCount; ++i) {
-        int idx = candidates[i];
-        m_board[idx / m_cols][idx % m_cols].isMine = true;
+        const int index = candidates[i];
+        m_board[index / m_cols][index % m_cols].isMine = true;
     }
 
     computeAdjacentCounts();
@@ -146,21 +160,17 @@ void MinesweeperCore::placeMines(int safeRow, int safeCol) {
 void MinesweeperCore::computeAdjacentCounts() {
     for (int r = 0; r < m_rows; ++r) {
         for (int c = 0; c < m_cols; ++c) {
-            int count = 0;
-            for (int dr = -1; dr <= 1; ++dr) {
-                for (int dc = -1; dc <= 1; ++dc) {
-                    if (dr == 0 && dc == 0) continue;
-                    int nr = r + dr, nc = c + dc;
-                    if (inBounds(nr, nc) && m_board[nr][nc].isMine) ++count;
-                }
-            }
-            m_board[r][c].adjacentMines = count;
+            const auto neighbors = neighborsOf(r, c);
+            m_board[r][c].adjacentMines = static_cast<int>(
+                std::count_if(neighbors.begin(), neighbors.end(), [&](const Position& p) {
+                    return m_board[p.first][p.second].isMine;
+                    }));
         }
     }
 }
 
 void MinesweeperCore::floodReveal(int row, int col) {
-    std::queue<std::pair<int, int>> pending;
+    std::queue<Position> pending;
 
     auto reveal = [&](int r, int c) {
         Cell& cell = m_board[r][c];
@@ -173,29 +183,11 @@ void MinesweeperCore::floodReveal(int row, int col) {
     reveal(row, col);
 
     while (!pending.empty()) {
-        auto [r, c] = pending.front();
+        const auto [r, c] = pending.front();
         pending.pop();
 
-        for (int dr = -1; dr <= 1; ++dr) {
-            for (int dc = -1; dc <= 1; ++dc) {
-                if (dr == 0 && dc == 0) continue;
-                int nr = r + dr, nc = c + dc;
-                if (inBounds(nr, nc) && m_board[nr][nc].state == CellState::Hidden) {
-                    reveal(nr, nc);
-                }
-            }
+        for (const auto& [nr, nc] : neighborsOf(r, c)) {
+            if (m_board[nr][nc].state == CellState::Hidden) reveal(nr, nc);
         }
     }
-}
-
-void MinesweeperCore::notifyCellRevealed(int row, int col, int adjacentMines) {
-    for (auto& obs : m_observers) obs->onCellRevealed(row, col, adjacentMines);
-}
-
-void MinesweeperCore::notifyFlagChanged(int row, int col, bool isFlagged) {
-    for (auto& obs : m_observers) obs->onCellFlagChanged(row, col, isFlagged);
-}
-
-void MinesweeperCore::notifyGameState(GameState state) {
-    for (auto& obs : m_observers) obs->onGameStateChanged(state);
 }

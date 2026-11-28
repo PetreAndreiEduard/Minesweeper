@@ -18,6 +18,12 @@
     <ClCompile Include="MinesweeperCore.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="MinesweeperSubject.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="MinesweeperFactory.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Enums.h">
@@ -30,6 +36,12 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="MinesweeperCore.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="MinesweeperSubject.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="MinesweeperFactory.h">
       <Filter>Header Files</Filter>
     </ClInclude>
   </ItemGroup>

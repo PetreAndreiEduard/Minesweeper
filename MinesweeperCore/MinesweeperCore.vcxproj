@@ -153,12 +153,16 @@
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClCompile Include="MinesweeperCore.cpp" />
+    <ClCompile Include="MinesweeperFactory.cpp" />
+    <ClCompile Include="MinesweeperSubject.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Enums.h" />
     <ClInclude Include="IMinesweeperGame.h" />
     <ClInclude Include="IMinesweeperObserver.h" />
     <ClInclude Include="MinesweeperCore.h" />
+    <ClInclude Include="MinesweeperFactory.h" />
+    <ClInclude Include="MinesweeperSubject.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

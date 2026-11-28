@@ -194,7 +194,9 @@
             "c:\\users\\adype\\facultateanul3\\minesweeper\\minesweepercore\\iminesweepergame.h",
             "c:\\users\\adype\\facultateanul3\\minesweeper\\minesweepercore\\enums.h",
             "c:\\users\\adype\\facultateanul3\\minesweeper\\minesweepercore\\iminesweeperobserver.h",
-            "c:\\program files\\microsoft visual studio\\18\\community\\vc\\tools\\msvc\\14.51.36231\\include\\random"
+            "c:\\users\\adype\\facultateanul3\\minesweeper\\minesweepercore\\minesweepersubject.h",
+            "c:\\program files\\microsoft visual studio\\18\\community\\vc\\tools\\msvc\\14.51.36231\\include\\random",
+            "c:\\users\\adype\\facultateanul3\\minesweeper\\minesweepercore\\minesweeperfactory.h"
         ],
         "ImportedModules": [],
         "ImportedHeaderUnits": []

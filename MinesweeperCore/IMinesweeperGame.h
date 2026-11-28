@@ -11,6 +11,7 @@ public:
     virtual void revealCell(int row, int col) = 0;
     virtual void toggleFlag(int row, int col) = 0;
     virtual void addObserver(std::shared_ptr<IMinesweeperObserver> observer) = 0;
+    virtual void removeObserver(std::shared_ptr<IMinesweeperObserver> observer) = 0;
 
     virtual int getRows() const = 0;
     virtual int getCols() const = 0;
