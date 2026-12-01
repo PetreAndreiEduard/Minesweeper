@@ -1,0 +1,13 @@
+{
+    "Version": "1.2",
+    "Data": {
+        "Source": "c:\\users\\mihai\\source\\repos\\minesweeper\\minesweeperui\\gameviewobserver.h",
+        "ProvidedModule": "",
+        "Includes": [
+            "c:\\users\\mihai\\source\\repos\\minesweeper\\minesweepercore\\iminesweeperobserver.h",
+            "c:\\users\\mihai\\source\\repos\\minesweeper\\minesweepercore\\enums.h"
+        ],
+        "ImportedModules": [],
+        "ImportedHeaderUnits": []
+    }
+}

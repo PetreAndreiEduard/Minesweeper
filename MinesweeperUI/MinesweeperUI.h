@@ -1,17 +1,20 @@
 #pragma once
 
-#include <QtWidgets/QMainWindow>
-#include "ui_MinesweeperUI.h"
+#include <QMainWindow>
+
+class GameView;
 
 class MinesweeperUI : public QMainWindow
 {
     Q_OBJECT
 
 public:
-    MinesweeperUI(QWidget *parent = nullptr);
+    MinesweeperUI(QWidget* parent = nullptr);
     ~MinesweeperUI();
 
 private:
-    Ui::MinesweeperUIClass ui;
-};
+    void createMenus();
+    void createWindowIcon();
 
+    GameView* m_view;
+};

@@ -1,7 +1,7 @@
 /****************************************************************************
 ** Resource object code
 **
-** Created by: The Resource Compiler for Qt version 6.9.3
+** Created by: The Resource Compiler for Qt version 6.12.1
 **
 ** WARNING! All changes made in this file will be lost!
 *****************************************************************************/

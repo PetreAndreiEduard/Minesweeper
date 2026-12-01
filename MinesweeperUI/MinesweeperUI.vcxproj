@@ -36,7 +36,7 @@
     <Import Project="$(QtMsBuild)\qt_defaults.props" />
   </ImportGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Debug|x64'" Label="QtSettings">
-    <QtInstall>Qt</QtInstall>
+    <QtInstall>6.12.1_msvc2022_64</QtInstall>
     <QtModules>core;gui;widgets</QtModules>
     <QtBuildConfig>debug</QtBuildConfig>
   </PropertyGroup>
@@ -102,9 +102,11 @@
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClCompile Include="GameViewObserver.cpp" />
+    <ClCompile Include="Win98Painter.cpp" />
     <QtRcc Include="MinesweeperUI.qrc" />
-    <QtUic Include="MinesweeperUI.ui" />
     <QtMoc Include="MinesweeperUI.h" />
+    <ClCompile Include="GameView.cpp" />
     <ClCompile Include="MinesweeperUI.cpp" />
     <ClCompile Include="main.cpp" />
   </ItemGroup>
@@ -112,6 +114,11 @@
     <ProjectReference Include="..\MinesweeperCore\MinesweeperCore.vcxproj">
       <Project>{72502b0f-73e0-4b14-b8db-3eb6dbf66390}</Project>
     </ProjectReference>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="GameView.h" />
+    <ClInclude Include="GameViewObserver.h" />
+    <ClInclude Include="Win98Painter.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Condition="Exists('$(QtMsBuild)\qt.targets')">
